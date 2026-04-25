@@ -1,0 +1,114 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #050508;
+  color: #aaa;
+  font-family: 'Courier New', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #14142a;
+  flex-wrap: wrap;
+}
+
+h1 {
+  color: #00ff88;
+  font-size: 1.3rem;
+  letter-spacing: 0.25em;
+  text-shadow: 0 0 24px #00ff8855;
+  user-select: none;
+}
+
+#controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.grid-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+input[type="number"] {
+  background: #0c0c18;
+  border: 1px solid #2a2a44;
+  color: #aaa;
+  width: 46px;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-align: center;
+  outline: none;
+}
+
+input[type="number"]:focus { border-color: #00ff8866; }
+
+button {
+  background: transparent;
+  border: 1px solid #00ff8844;
+  color: #00ff88;
+  padding: 5px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  transition: background 0.15s, box-shadow 0.15s, border-color 0.15s;
+  outline: none;
+}
+
+button:hover {
+  background: #00ff8812;
+  border-color: #00ff88aa;
+  box-shadow: 0 0 10px #00ff8830;
+}
+
+button:active { background: #00ff8820; }
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #555;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-label input { accent-color: #00ff88; cursor: pointer; }
+.toggle-label:hover { color: #888; }
+
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  overflow: auto;
+}
+
+canvas {
+  cursor: default;
+  display: block;
+}
+
+canvas.edit { cursor: crosshair; }
+
+#hint {
+  position: fixed;
+  bottom: 16px;
+  right: 20px;
+  font-size: 0.72rem;
+  color: #2a2a44;
+}
