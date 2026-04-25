@@ -8,36 +8,37 @@
 </head>
 <body>
   <header>
-    <h1>CIRCUIT</h1>
-    <div id="controls">
-      <span class="grid-label">
-        Grille
+    <div class="header-title">
+      <h1>CIRCUIT</h1>
+    </div>
+    <div class="header-controls">
+      <div class="ctrl-group">
+        <label class="text">GRILLE</label>
         <input type="number" id="cols" value="10" min="3" max="25">
-        ×
+        <label class="text">×</label>
         <input type="number" id="rows" value="10" min="3" max="25">
-      </span>
-      <button id="generate">Générer</button>
-      <button id="clear">Effacer</button>
-      <button id="validate">Valider</button>
-      <label class="toggle-label">
-        <input type="checkbox" id="show-grid" checked>
-        Grille
-      </label>
-      <label class="toggle-label">
-        <input type="checkbox" id="edit-mode">
-        Édition
-      </label>
+      </div>
+      <div class="ctrl-group">
+        <button id="generate">Générer</button>
+        <button id="clear" class="secondary">Effacer</button>
+        <button id="validate" class="secondary">Valider</button>
+      </div>
+      <div class="ctrl-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="show-grid" checked>
+          Grille
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="edit-mode">
+          Édition
+        </label>
+      </div>
     </div>
   </header>
   <main>
     <canvas id="canvas"></canvas>
   </main>
-  <div id="hint">En mode édition : clic sur un segment pour l'ajouter/retirer</div>
+  <div id="hint">Édition — clic: ajouter/retirer · glisser segment: déplacer · glisser coin: pivoter</div>
   <script type="module" src="src/main.js"></script>
-  <script>
-    document.getElementById('edit-mode').addEventListener('change', e => {
-      document.getElementById('canvas').className = e.target.checked ? 'edit' : '';
-    });
-  </script>
 </body>
 </html>

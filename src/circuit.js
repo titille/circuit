@@ -16,9 +16,13 @@ export class Circuit {
     this.rows = rows;
     this.edges = new Set();
     this._cachedPath = undefined;
+    this._cachedAdj = undefined;
   }
 
-  _invalidate() { this._cachedPath = undefined; }
+  _invalidate() {
+    this._cachedPath = undefined;
+    this._cachedAdj = undefined;
+  }
 
   addEdge(ax, ay, bx, by) { this.edges.add(edgeKey(ax, ay, bx, by)); this._invalidate(); }
   removeEdge(ax, ay, bx, by) { this.edges.delete(edgeKey(ax, ay, bx, by)); this._invalidate(); }
@@ -46,6 +50,7 @@ export class Circuit {
   }
 
   buildAdjacency() {
+    if (this._cachedAdj) return this._cachedAdj;
     const adj = new Map();
     for (const key of this.edges) {
       const { ax, ay, bx, by } = parseEdgeKey(key);
@@ -55,7 +60,90 @@ export class Circuit {
       adj.get(ak).push({ x: bx, y: by, key });
       adj.get(bk).push({ x: ax, y: ay, key });
     }
+    this._cachedAdj = adj;
     return adj;
+  }
+
+  // Move a unit segment one step perpendicular — extend or collapse a bump.
+  // Preserves the Eulerian (closed circuit) property.
+  slideSegment(ax, ay, bx, by, perpDir) {
+    const p = this.previewSlide(ax, ay, bx, by, perpDir);
+    if (!p.valid) return null;
+
+    const [nax, nay, nbx, nby] = p.newEdge;
+    if (p.type === 'extend') {
+      this.removeEdge(ax, ay, bx, by);
+      this.addEdge(nax, nay, nbx, nby);
+      this.addEdge(...p.c1);
+      this.addEdge(...p.c2);
+    } else {
+      this.removeEdge(ax, ay, bx, by);
+      this.removeEdge(...p.c1);
+      this.removeEdge(...p.c2);
+      this.addEdge(nax, nay, nbx, nby);
+    }
+    return p.type;
+  }
+
+  previewSlide(ax, ay, bx, by, perpDir) {
+    const isH = ay === by;
+    let nax, nay, nbx, nby, c1, c2;
+
+    if (isH) {
+      [nax, nay, nbx, nby] = [ax, ay + perpDir, bx, by + perpDir];
+      c1 = [ax, ay, ax, ay + perpDir];
+      c2 = [bx, by, bx, by + perpDir];
+    } else {
+      [nax, nay, nbx, nby] = [ax + perpDir, ay, bx + perpDir, by];
+      c1 = [ax, ay, ax + perpDir, ay];
+      c2 = [bx, by, bx + perpDir, by];
+    }
+
+    const inB = (x, y) => x >= 0 && x <= this.cols && y >= 0 && y <= this.rows;
+    const hasNew = this.hasEdge(nax, nay, nbx, nby);
+    const hasC1 = this.hasEdge(...c1);
+    const hasC2 = this.hasEdge(...c2);
+    const inBounds = inB(nax, nay) && inB(nbx, nby);
+
+    const canExtend = inBounds && !hasNew && !hasC1 && !hasC2;
+    const canCollapse = inBounds && !hasNew && hasC1 && hasC2;
+
+    return {
+      valid: canExtend || canCollapse,
+      type: canCollapse ? 'collapse' : 'extend',
+      newEdge: [nax, nay, nbx, nby],
+      c1, c2,
+    };
+  }
+
+  // For a degree-2 L-shaped corner, return the unique valid move target.
+  getCornerTarget(x, y) {
+    const adj = this.buildAdjacency();
+    const neighbors = adj.get(`${x},${y}`);
+    if (!neighbors || neighbors.length !== 2) return null;
+
+    const [a, b] = neighbors;
+    if ((a.y === y) === (b.y === y)) return null; // same axis → straight, not a corner
+
+    const tx = a.x + b.x - x;
+    const ty = a.y + b.y - y;
+
+    if (tx < 0 || tx > this.cols || ty < 0 || ty > this.rows) return null;
+    if (this.hasEdge(tx, ty, a.x, a.y) || this.hasEdge(tx, ty, b.x, b.y)) return null;
+
+    return { x: tx, y: ty };
+  }
+
+  moveCorner(cx, cy) {
+    const target = this.getCornerTarget(cx, cy);
+    if (!target) return false;
+
+    const [a, b] = this.buildAdjacency().get(`${cx},${cy}`);
+    this.removeEdge(cx, cy, a.x, a.y);
+    this.removeEdge(cx, cy, b.x, b.y);
+    this.addEdge(target.x, target.y, a.x, a.y);
+    this.addEdge(target.x, target.y, b.x, b.y);
+    return true;
   }
 
   validate() {
