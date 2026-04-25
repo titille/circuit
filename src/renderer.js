@@ -44,7 +44,7 @@ export class Renderer {
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (this.showGrid) this.drawGrid();
+    if (this.showGrid && this.editMode) this.drawGrid();
     if (this.circuit) this.drawCircuit();
     if (this.editMode) {
       if (this.dragState) this.drawDragPreview();
@@ -76,7 +76,6 @@ export class Renderer {
     } else {
       this.drawEdges();
     }
-    this.drawIntersections();
   }
 
   drawPath(path) {

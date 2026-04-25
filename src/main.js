@@ -51,7 +51,7 @@ document.getElementById('edit-mode').addEventListener('change', e => {
 let pointerStart = null; // { px, py, target }
 let dragging = false;
 
-const DRAG_THRESHOLD = 10; // px
+const DRAG_THRESHOLD = 5; // px
 
 canvas.addEventListener('mousedown', e => {
   if (!renderer.editMode) return;
@@ -72,8 +72,15 @@ canvas.addEventListener('mousemove', e => {
   const mx = e.clientX - r.left, my = e.clientY - r.top;
 
   if (!pointerStart) {
-    // Hover
-    renderer.hoverTarget = renderer.findTarget(mx, my);
+    // Hover: update cursor based on what's under the mouse
+    const t = renderer.findTarget(mx, my);
+    renderer.hoverTarget = t;
+    if (t?.type === 'edge' && circuit.hasEdge(t.edge.ax, t.edge.ay, t.edge.bx, t.edge.by))
+      canvas.style.cursor = 'grab';
+    else if (t?.type === 'node' && circuit.getCornerTarget(t.node.x, t.node.y))
+      canvas.style.cursor = 'grab';
+    else
+      canvas.style.cursor = 'crosshair';
     refresh();
     return;
   }
@@ -83,14 +90,14 @@ canvas.addEventListener('mousemove', e => {
 
   if (!dragging && dist < DRAG_THRESHOLD) return;
   dragging = true;
+  canvas.style.cursor = 'grabbing';
 
   const { target } = pointerStart;
 
   if (target.type === 'edge' && circuit.hasEdge(target.edge.ax, target.edge.ay, target.edge.bx, target.edge.by)) {
-    const { ax, ay, bx, by } = target.edge;
-    const isH = ay === by;
+    const isH = target.edge.ay === target.edge.by;
     const perpPx = isH ? dy : dx;
-    const perpDir = perpPx > renderer.cellSize * 0.4 ? 1 : perpPx < -renderer.cellSize * 0.4 ? -1 : 0;
+    const perpDir = perpPx > renderer.cellSize * 0.25 ? 1 : perpPx < -renderer.cellSize * 0.25 ? -1 : 0;
     renderer.dragState = { type: 'segment', edge: target.edge, perpDir };
 
   } else if (target.type === 'node') {
@@ -128,6 +135,7 @@ canvas.addEventListener('mouseup', e => {
   dragging = false;
   renderer.dragState = null;
   renderer.hoverTarget = null;
+  canvas.style.cursor = 'crosshair';
   refresh();
 });
 
